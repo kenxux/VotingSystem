@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SecureVote | Complete Voting System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e9f0f5 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header & Tabs */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a4d6b, #2c7da0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            color: #2c5a74;
+        }
+
+        .tab-btn.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 8px 18px rgba(44,125,160,0.3);
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .panel.active-panel {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Cards & Layout */
+        .card {
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(2px);
+            border-radius: 1.75rem;
+            padding: 1.8rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            margin-bottom: 1.8rem;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #1e4a6b;
+            border-left: 5px solid #2c7da0;
+            padding-left: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1.5px solid #e2edf2;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        button {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.6rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #1f5e7e;
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2c5a74;
+        }
+
+        .btn-danger {
+            background: #c44536;
+        }
+
+        .candidate-list, .voter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .candidate-item {
+            background: #f8fafc;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2edf2;
+        }
+
+        .vote-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+        }
+
+        .vote-option input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .admin-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #e2edf2;
+        }
+
+        th {
+            background: #eef3fc;
+            font-weight: 600;
+            color: #1e4a6b;
+        }
+
+        .badge {
+            background: #2c7da0;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .warning-msg {
+            background: #fff3e0;
+            border-left: 4px solid #e67e22;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            color: #a7581c;
+        }
+
+        .success-msg {
+            background: #e0f7e8;
+            border-left: 4px solid #27ae60;
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1><i class="fas fa-ballot-box"></i> SecureVote System</h1>
+        <p style="color: #2c5a74;">One person, one vote — immutable records</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="voting">🗳️ Voting Booth</button>
+        <button class="tab-btn" data-tab="admin">🔐 Admin Dashboard</button>
+        <button class="tab-btn" data-tab="setup">⚙️ Setup Election</button>
+    </div>
+
+    <!-- VOTING PANEL -->
+    <div id="votingPanel" class="panel active-panel">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-user-check"></i> Cast Your Vote</div>
+            <div id="voterWarning" class="warning-msg" style="display: none;"></div>
+            <div id="voterSuccess" class="success-msg" style="display: none;"></div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-id-card"></i> Your Full Name (exact match)</label>
+                <input type="text" id="voterName" placeholder="Enter your full legal name" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-gavel"></i> Election Seat / Position</label>
+                <select id="voterSeatSelect">
+                    <option value="">-- Select the seat --</option>
+                </select>
+            </div>
+
+            <div id="candidatesForVoting" style="margin-top: 1.5rem;">
+                <label><i class="fas fa-users"></i> Select your candidate</label>
+                <div id="dynamicCandidatesList" class="candidate-list">
+                    <p style="color: #888;">Please select a seat first</p>
+                </div>
+            </div>
+
+            <button id="submitVoteBtn" style="margin-top: 1.5rem; width: 100%;"><i class="fas fa-check-circle"></i> Submit My Vote</button>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL (requires login) -->
+    <div id="adminPanel" class="panel">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-lock"></i> Admin Authentication</div>
+            <div class="form-group">
+                <label>Admin Password</label>
+                <input type="password" id="adminPassword" placeholder="Enter admin password">
+                <button id="adminLoginBtn" style="margin-top: 1rem;">Login</button>
+            </div>
+            <div id="adminError" style="color: #c0392b; margin-top: 0.5rem;"></div>
+        </div>
+
+        <div id="adminContent" style="display: none;">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-chart-pie"></i> Election Results & Vote Records</div>
+                <button id="logoutAdminBtn" class="btn-secondary" style="margin-bottom: 1rem;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                <div id="resultsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETUP PANEL -->
+    <div id="setupPanel" class="panel">
+        <div class="grid-2col">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-chair"></i> Manage Seat / Position</div>
+                <div class="form-group">
+                    <label>Seat Name (e.g., President, Governor)</label>
+                    <input type="text" id="newSeatName" placeholder="e.g., Student Council President">
+                    <button id="addSeatBtn" style="margin-top: 0.8rem;"><i class="fas fa-plus"></i> Add Seat</button>
+                </div>
+                <div id="seatsList" style="margin-top: 1rem;">
+                    <strong>Existing Seats:</strong>
+                    <ul id="seatsUl" style="margin-top: 0.5rem; list-style: none;"></ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-user-plus"></i> Manage Candidates</div>
+                <div class="form-group">
+                    <label>Select Seat</label>
+                    <select id="candidateSeatSelect"></select>
+                </div>
+                <div class="form-group">
+                    <label>Candidate Name</label>
+                    <input type="text" id="candidateName" placeholder="Candidate full name">
+                    <button id="addCandidateBtn" style="margin-top: 0.8rem;"><i class="fas fa-user-check"></i> Add Candidate</button>
+                </div>
+                <div id="candidatesMgmt" style="margin-top: 1rem;">
+                    <strong>Candidates per seat:</strong>
+                    <div id="candidateListMgmt"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title"><i class="fas fa-database"></i> System Actions</div>
+            <button id="resetAllDataBtn" class="btn-danger"><i class="fas fa-trash-alt"></i> Reset Entire Election Data</button>
+            <p style="font-size: 0.75rem; color: gray; margin-top: 0.5rem;">⚠️ This removes all votes, seats, candidates. Admin password remains default: "admin123"</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA STRUCTURE ----------
+    // seats: { seatId: { name: string, candidates: [{ id, name }], votes: [{ voterName, candidateId, timestamp }] } }
+    // voterRegistry: { voterName_seatId: true } ensures one vote per (voter, seat)
+    let seats = {};         // key = seatId (string)
+    let nextSeatId = 1;
+    let nextCandidateId = 1;
+
+    // Admin default password
+    const ADMIN_PASS = "admin123";
+    let adminLoggedIn = false;
+
+    // Load from localStorage
+    function loadData() {
+        const stored = localStorage.getItem("SecureVote_System");
+        if (stored) {
+            try {
+                const data = JSON.parse(stored);
+                seats = data.seats || {};
+                nextSeatId = data.nextSeatId || 1;
+                nextCandidateId = data.nextCandidateId || 1;
+            } catch(e) { console.warn(e); initDefaultData(); }
+        } else {
+            initDefaultData();
+        }
+        refreshAllUI();
+    }
+
+    function initDefaultData() {
+        seats = {};
+        nextSeatId = 1;
+        nextCandidateId = 1;
+        // sample seat
+        const seatId = "seat_" + nextSeatId++;
+        seats[seatId] = {
+            id: seatId,
+            name: "Student Council President",
+            candidates: [
+                { id: "cand_" + nextCandidateId++, name: "Emma Watson" },
+                { id: "cand_" + nextCandidateId++, name: "Michael Chen" }
+            ],
+            votes: []  // { voterName, candidateId, timestamp }
+        };
+        saveData();
+    }
+
+    function saveData() {
+        const toStore = { seats, nextSeatId, nextCandidateId };
+        localStorage.setItem("SecureVote_System", JSON.stringify(toStore));
+    }
+
+    // Helper: check if voter already voted for a specific seat
+    function hasVoted(voterName, seatId) {
+        const seat = seats[seatId];
+        if (!seat) return false;
+        return seat.votes.some(v => v.voterName.toLowerCase().trim() === voterName.toLowerCase().trim());
+    }
+
+    // Register vote (one attempt per voter per seat)
+    function registerVote(voterName, seatId, candidateId) {
+        const seat = seats[seatId];
+        if (!seat) return { success: false, msg: "Seat not found" };
+        if (hasVoted(voterName, seatId)) {
+            return { success: false, msg: "⚠️ YOU ALREADY VOTED! You cannot vote again for this seat." };
+        }
+        const candidateExists = seat.candidates.find(c => c.id === candidateId);
+        if (!candidateExists) return { success: false, msg: "Candidate not valid" };
+        
+        seat.votes.push({
+            voterName: voterName.trim(),
+            candidateId: candidateId,
+            timestamp: new Date().toISOString()
+        });
+        saveData();
+        refreshAllUI();
+        return { success: true, msg: `✅ Vote cast successfully for ${candidateExists.name}!` };
+    }
+
+    // Get vote count per candidate for a seat
+    function getResults(seat) {
+        const counts = {};
+        seat.candidates.forEach(c => { counts[c.id] = { name: c.name, count: 0, voters: [] }; });
+        seat.votes.forEach(v => {
+            if (counts[v.candidateId]) {
+                counts[v.candidateId].count++;
+                counts[v.candidateId].voters.push({ name: v.voterName, time: v.timestamp });
+            }
+        });
+        return counts;
+    }
+
+    // ---------- UI RENDERING ----------
+    function refreshAllUI() {
+        renderSeatSelectors();
+        renderSeatsListMgmt();
+        renderCandidatesMgmt();
+        renderVotingCandidates();
+        if (adminLoggedIn) renderAdminResults();
+    }
+
+    function renderSeatSelectors() {
+        const voterSelect = document.getElementById("voterSeatSelect");
+        const candidateMgmtSelect = document.getElementById("candidateSeatSelect");
+        if (!voterSelect) return;
+        let optionsHtml = '<option value="">-- Select Seat --</option>';
+        for (let [seatId, seat] of Object.entries(seats)) {
+            optionsHtml += `<option value="${seatId}">${escapeHtml(seat.name)}</option>`;
+        }
+        voterSelect.innerHTML = optionsHtml;
+        if (candidateMgmtSelect) {
+            let mgmtHtml = '<option value="">-- Choose Seat --</option>';
+            for (let [seatId, seat] of Object.entries(seats)) {
+                mgmtHtml += `<option value="${seatId}">${escapeHtml(seat.name)}</option>`;
+            }
+            candidateMgmtSelect.innerHTML = mgmtHtml;
+        }
+
+        // re-trigger candidate list when seat changes
+        voterSelect.onchange = () => renderVotingCandidates();
+    }
+
+    function renderVotingCandidates() {
+        const seatId = document.getElementById("voterSeatSelect").value;
+        const container = document.getElementById("dynamicCandidatesList");
+        if (!seatId || !seats[seatId]) {
+            container.innerHTML = '<p style="color: #888;">Please select a valid seat first</p>';
+            return;
+        }
+        const seat = seats[seatId];
+        if (!seat.candidates.length) {
+            container.innerHTML = '<p>No candidates added for this seat. Admin can add.</p>';
+            return;
+        }
+        let html = `<div class="candidate-list">`;
+        seat.candidates.forEach(cand => {
+            html += `
+                <label class="candidate-item vote-option">
+                    <input type="radio" name="voteCandidate" value="${cand.id}">
+                    <span><strong>${escapeHtml(cand.name)}</strong></span>
+                </label>
+            `;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderSeatsListMgmt() {
+        const ul = document.getElementById("seatsUl");
+        if (!ul) return;
+        if (Object.keys(seats).length === 0) {
+            ul.innerHTML = "<li>No seats defined. Add one.</li>";
+            return;
+        }
+        let html = "";
+        for (let [sid, seat] of Object.entries(seats)) {
+            html += `<li style="background:#f1f5f9; margin-bottom:8px; padding:8px 12px; border-radius:40px; display:flex; justify-content:space-between;">
+                        <span><i class="fas fa-gavel"></i> ${escapeHtml(seat.name)}</span>
+                        <button class="delete-seat-btn" data-seatid="${sid}" style="background:#c0392b; padding:4px 12px;">Remove</button>
+                     </li>`;
+        }
+        ul.innerHTML = html;
+        document.querySelectorAll(".delete-seat-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const seatId = btn.getAttribute("data-seatid");
+                if (confirm(`Delete seat "${seats[seatId]?.name}" and all its votes?`)) {
+                    delete seats[seatId];
+                    saveData();
+                    refreshAllUI();
+                }
+            });
+        });
+    }
+
+    function renderCandidatesMgmt() {
+        const seatId = document.getElementById("candidateSeatSelect")?.value;
+        const container = document.getElementById("candidateListMgmt");
+        if (!seatId || !seats[seatId]) {
+            container.innerHTML = "<p>Select a seat to manage candidates</p>";
+            return;
+        }
+        const seat = seats[seatId];
+        if (!seat.candidates.length) {
+            container.innerHTML = "<p>No candidates. Add new candidates.</p>";
+            return;
+        }
+        let html = `<ul style="list-style:none;">`;
+        seat.candidates.forEach(c => {
+            html += `<li style="background:#f8fafc; margin:6px 0; padding:8px 12px; border-radius:40px; display:flex; justify-content:space-between;">
+                        <span>🗳️ ${escapeHtml(c.name)}</span>
+                        <button class="del-cand-btn" data-candId="${c.id}" data-seatId="${seatId}" style="background:#b03a2e;">Remove</button>
+                     </li>`;
+        });
+        html += `</ul>`;
+        container.innerHTML = html;
+        document.querySelectorAll(".del-cand-btn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const candId = btn.getAttribute("data-candId");
+                const sId = btn.getAttribute("data-seatId");
+                if (seats[sId]) {
+                    seats[sId].candidates = seats[sId].candidates.filter(c => c.id !== candId);
+                    saveData();
+                    refreshAllUI();
+                }
+            });
+        });
+    }
+
+    function renderAdminResults() {
+        const container = document.getElementById("resultsContainer");
+        if (!container) return;
+        if (Object.keys(seats).length === 0) {
+            container.innerHTML = "<p>No election data available.</p>";
+            return;
+        }
+        let html = "";
+        for (let [seatId, seat] of Object.entries(seats)) {
+            const results = getResults(seat);
+            html += `<div style="margin-bottom: 2rem; border:1px solid #e2edf2; border-radius:1rem; padding:1rem;">
+                        <h3><i class="fas fa-trophy"></i> ${escapeHtml(seat.name)}</h3>`;
+            html += `<table><thead><tr><th>Candidate</th><th>Votes</th><th>Voters & Timestamps</th></tr></thead><tbody>`;
+            for (let [cId, data] of Object.entries(results)) {
+                const votersList = data.voters.map(v => `${escapeHtml(v.name)} (${new Date(v.time).toLocaleString()})`).join("<br>") || "—";
+                html += `<tr>
+                            <td><strong>${escapeHtml(data.name)}</strong></td>
+                            <td>${data.count}</td>
+                            <td style="font-size:0.8rem;">${votersList}</td>
+                         </tr>`;
+            }
+            html += `</tbody></table></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    // Escape HTML
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Voting action
+    document.getElementById("submitVoteBtn")?.addEventListener("click", () => {
+        const voterName = document.getElementById("voterName").value.trim();
+        const seatId = document.getElementById("voterSeatSelect").value;
+        const selectedRadio = document.querySelector('input[name="voteCandidate"]:checked');
+        const warningDiv = document.getElementById("voterWarning");
+        const successDiv = document.getElementById("voterSuccess");
+        warningDiv.style.display = "none";
+        successDiv.style.display = "none";
+        
+        if (!voterName) {
+            warningDiv.innerText = "❌ Please enter your full name.";
+            warningDiv.style.display = "block";
+            return;
+        }
+        if (!seatId) {
+            warningDiv.innerText = "❌ Please select an election seat.";
+            warningDiv.style.display = "block";
+            return;
+        }
+        if (!selectedRadio) {
+            warningDiv.innerText = "❌ Please select a candidate.";
+            warningDiv.style.display = "block";
+            return;
+        }
+        const candidateId = selectedRadio.value;
+        const result = registerVote(voterName, seatId, candidateId);
+        if (result.success) {
+            successDiv.innerText = result.msg;
+            successDiv.style.display = "block";
+            // reset radio selection and name field
+            document.getElementById("voterName").value = "";
+            const radios = document.querySelectorAll('input[name="voteCandidate"]');
+            radios.forEach(r => r.checked = false);
+            document.getElementById("voterSeatSelect").value = "";
+            renderVotingCandidates();
+            setTimeout(() => { successDiv.style.display = "none"; }, 3000);
+        } else {
+            warningDiv.innerText = result.msg;
+            warningDiv.style.display = "block";
+            setTimeout(() => { warningDiv.style.display = "none"; }, 4000);
+        }
+    });
+
+    // Admin login
+    document.getElementById("adminLoginBtn")?.addEventListener("click", () => {
+        const pass = document.getElementById("adminPassword").value;
+        if (pass === ADMIN_PASS) {
+            adminLoggedIn = true;
+            document.getElementById("adminContent").style.display = "block";
+            document.getElementById("adminError").innerText = "";
+            renderAdminResults();
+        } else {
+            document.getElementById("adminError").innerText = "Invalid password. Access denied.";
+        }
+    });
+    document.getElementById("logoutAdminBtn")?.addEventListener("click", () => {
+        adminLoggedIn = false;
+        document.getElementById("adminContent").style.display = "none";
+        document.getElementById("adminPassword").value = "";
+        document.getElementById("adminError").innerText = "";
+    });
+
+    // Setup Actions
+    document.getElementById("addSeatBtn")?.addEventListener("click", () => {
+        const newName = document.getElementById("newSeatName").value.trim();
+        if (!newName) { alert("Seat name required"); return; }
+        const seatId = "seat_" + nextSeatId++;
+        seats[seatId] = { id: seatId, name: newName, candidates: [], votes: [] };
+        saveData();
+        document.getElementById("newSeatName").value = "";
+        refreshAllUI();
+    });
+    document.getElementById("addCandidateBtn")?.addEventListener("click", () => {
+        const seatId = document.getElementById("candidateSeatSelect").value;
+        const candName = document.getElementById("candidateName").value.trim();
+        if (!seatId || !seats[seatId]) { alert("Pick a seat first"); return; }
+        if (!candName) { alert("Candidate name required"); return; }
+        seats[seatId].candidates.push({ id: "cand_" + nextCandidateId++, name: candName });
+        saveData();
+        document.getElementById("candidateName").value = "";
+        refreshAllUI();
+    });
+    document.getElementById("resetAllDataBtn")?.addEventListener("click", () => {
+        if (confirm("⚠️ RESET will delete ALL seats, candidates and votes. Cannot undo. Proceed?")) {
+            localStorage.removeItem("SecureVote_System");
+            initDefaultData();
+            refreshAllUI();
+            if (adminLoggedIn) renderAdminResults();
+        }
+    });
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tabId = btn.getAttribute("data-tab");
+            document.querySelectorAll(".panel").forEach(p => p.classList.remove("active-panel"));
+            if (tabId === "voting") document.getElementById("votingPanel").classList.add("active-panel");
+            else if (tabId === "admin") document.getElementById("adminPanel").classList.add("active-panel");
+            else if (tabId === "setup") document.getElementById("setupPanel").classList.add("active-panel");
+            if (tabId === "admin" && adminLoggedIn) renderAdminResults();
+        });
+    });
+
+    loadData();
+</script>
+</body>
+</html>
